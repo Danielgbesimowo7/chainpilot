@@ -3,7 +3,7 @@ import { Button } from './ui/Button'
 import { Reveal } from './ui/Reveal'
 import { ScaleToFit } from './ui/ScaleToFit'
 import { Dashboard, DASHBOARD_SIZE } from './Dashboard'
-import { DashboardGlow, SideGlow, VerticalBeam } from './Beams'
+import { CtaGlowBack, CtaGlowFront } from './Beams'
 
 export function FinalCTA() {
   return (
@@ -27,12 +27,11 @@ export function FinalCTA() {
         className="relative mx-auto mt-16 w-full max-w-[910px] lg:absolute lg:bottom-auto lg:left-auto lg:right-[calc(50%-593px)] lg:top-[393px] lg:mt-0"
         initial={{ opacity: 0, y: 70 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
       >
-        <DashboardGlow />
-        <VerticalBeam />
-        <SideGlow />
+        <CtaGlowBack />
         <ScaleToFit width={DASHBOARD_SIZE.width} height={DASHBOARD_SIZE.height} maxWidth={910} cropHeight={897} className="relative z-10">
           <Dashboard />
         </ScaleToFit>
+        <CtaGlowFront />
       </motion.div>
     </section>
   )

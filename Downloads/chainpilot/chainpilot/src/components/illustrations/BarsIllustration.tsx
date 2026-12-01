@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion } from 'motion/react'
 import { ChainIcon } from '../ui/ChainIcon'
 import type { Chain } from '../ui/ChainIcon'
-import { useLoop } from '../../hooks/useLoop'
+import { usePlayOnce } from '../../hooks/useLoop'
 
 const BARS: { chain: Chain; label: string; h: number; v: string; real: string }[] = [
   { chain: 'eth', label: 'ETH', h: 170, v: '$4m', real: '$4.8m' },
@@ -13,21 +13,22 @@ const BARS: { chain: Chain; label: string; h: number; v: string; real: string }[
 ]
 
 const DOTS = [
-  { x: 463, y: -1, delay: 0 },
-  { x: 473, y: 315, delay: 1.2 },
-  { x: -37, y: 287, delay: 2.1 },
+  { x: 463, y: -1 },
+  { x: 473, y: 315 },
+  { x: -37, y: 287 },
 ]
 
 export function BarsIllustration() {
   const ref = useRef<HTMLDivElement>(null)
-  const { tick, inView } = useLoop(ref, 2400)
-  const active = tick % BARS.length
-  const total = 12450320 + tick * 1840
+  // one pass across the chains when the card first comes into view, ending on the design's resting state
+  const { tick, done } = usePlayOnce(ref, 900, BARS.length + 1, 900)
+  const active = done ? -1 : tick - 1
+  const total = 12450320 - (BARS.length + 1 - tick) * 1840
 
   return (
     <div ref={ref} className="relative h-[400px] w-[588px]">
       {DOTS.map((d) => (
-        <div key={d.x} className="absolute grid animate-float-slow gap-2" style={{ left: d.x, top: d.y, animationDelay: `-${d.delay}s`, gridTemplateColumns: 'repeat(9, 10px)' }}>
+        <div key={d.x} className="absolute grid gap-2" style={{ left: d.x, top: d.y, gridTemplateColumns: 'repeat(9, 10px)' }}>
           {Array.from({ length: 45 }, (_, i) => <i key={i} className="size-[10px] rounded-full bg-white/[0.035]" />)}
         </div>
       ))}
@@ -45,7 +46,7 @@ export function BarsIllustration() {
           initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -14 }} transition={{ duration: 1.4 }}
           className="pointer-events-none absolute right-3 top-3 text-xs font-medium text-success"
         >
-          {inView && tick > 0 ? '+$1,840' : ''}
+          {tick > 0 ? '+$1,840' : ''}
         </motion.span>
       </motion.div>
 

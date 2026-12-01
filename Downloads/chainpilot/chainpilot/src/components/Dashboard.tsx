@@ -1,20 +1,45 @@
 import { motion } from 'motion/react'
 import type { CSSProperties, ReactNode } from 'react'
-import { ChainIcon } from './ui/ChainIcon'
+import { CHAIN_LABEL } from './ui/ChainIcon'
 import type { Chain } from './ui/ChainIcon'
-import { Avatar } from './ui/Avatar'
-import type { AvatarTone } from './ui/Avatar'
 import { CountUp } from './ui/CountUp'
 import { LogoMark } from './ui/Logo'
 import { OVERVIEW_BASE, OVERVIEW_IN, OVERVIEW_OUT, ptsArea, ptsPath } from '../data/chart'
+import logoEthereum from '../assets/dashboard/logo-ethereum.svg'
+import logoSolana from '../assets/dashboard/logo-solana.png'
+import logoArbitrum from '../assets/dashboard/logo-arbitrum.png'
+import logoPolygon from '../assets/dashboard/logo-polygon.svg'
+import logoBase from '../assets/dashboard/logo-base.svg'
+import dotSuccess from '../assets/dashboard/dot-success.svg'
+import dotWarning from '../assets/dashboard/dot-warning.svg'
+import dotInfo from '../assets/dashboard/dot-info.svg'
+import dotNeutral from '../assets/dashboard/dot-neutral.svg'
+import dotDanger from '../assets/dashboard/dot-danger.svg'
+import dotViolet from '../assets/dashboard/dot-violet.svg'
+import signer1 from '../assets/dashboard/signer-1.jpg'
+import signer2 from '../assets/dashboard/signer-2.jpg'
+import signer3 from '../assets/dashboard/signer-3.jpg'
+import team1 from '../assets/dashboard/team-1.png'
+import team2 from '../assets/dashboard/team-2.png'
+import team3 from '../assets/dashboard/team-3.png'
+import team4 from '../assets/dashboard/team-4.png'
+import profile from '../assets/dashboard/profile.png'
+import iconAlert from '../assets/dashboard/icon-alert.svg'
+import iconFilter from '../assets/dashboard/icon-filter.svg'
+import iconCopy from '../assets/dashboard/icon-copy.svg'
+import iconSign from '../assets/dashboard/icon-sign.svg'
+import iconArrowRight from '../assets/dashboard/icon-arrow-right.svg'
+import iconArrowUpRight from '../assets/dashboard/icon-arrow-up-right.svg'
+import iconArrowDownLeft from '../assets/dashboard/icon-arrow-down-left.svg'
+import iconSignature from '../assets/dashboard/icon-signature.svg'
 
-/** The dashboard is drawn at the exact size of the Figma "Dahboard overview" frame (1440 x 1553). */
-export const DASHBOARD_SIZE = { width: 1440, height: 1553 }
+/** The dashboard is drawn at the exact size of the Figma "Dashboard overview — v2" frame (1440 x 1773). */
+export const DASHBOARD_SIZE = { width: 1440, height: 1773 }
 
 const ease = [0.16, 1, 0.3, 1] as const
 const view = { once: true, amount: 0.05 } as const
 
-function Icon({ d, size = 20, className, sw = 1.6 }: { d: string; size?: number; className?: string; sw?: number }) {
+export function Icon({ d, size = 20, className, sw = 1.6 }: { d: string; size?: number; className?: string; sw?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <path d={d} />
@@ -22,7 +47,7 @@ function Icon({ d, size = 20, className, sw = 1.6 }: { d: string; size?: number;
   )
 }
 
-const I = {
+export const I = {
   home: 'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-5H9v5H5a1 1 0 01-1-1z',
   wallet: 'M3 7a2 2 0 012-2h13v3M3 7v10a2 2 0 002 2h15V8H5a2 2 0 01-2-1zM16 13.5h2',
   pay: 'M4 10l7-7 9 9-7 7zM8.5 8.5h.01',
@@ -65,14 +90,6 @@ function Box({ x, y, w, h, delay = 0, className = '', children }: { x: number; y
 
 const Title = ({ children }: { children: ReactNode }) => <p className="text-[20px] font-semibold leading-[normal] text-[#95959c]">{children}</p>
 
-function ViewAll() {
-  return (
-    <div className="flex items-center gap-[7px] text-[16px] font-medium text-[#727279]">
-      View all <Icon d={I.arrowRight} size={20} />
-    </div>
-  )
-}
-
 function LiveDot({ size = 12 }: { size?: number }) {
   return (
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
@@ -84,36 +101,9 @@ function LiveDot({ size = 12 }: { size?: number }) {
   )
 }
 
-/** Table row wrapper: staggered slide-in. */
-function Row({ i, cols, children, className = '' }: { i: number; cols: string; children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={`grid h-[44px] items-center border-b border-[rgba(103,99,99,0.1)] ${className}`}
-      style={{ gridTemplateColumns: cols }}
-      initial={{ opacity: 0, x: -14 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={view}
-      transition={{ delay: 1.1 + i * 0.1, duration: 0.55, ease }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-function HeadRow({ cols, heads }: { cols: string; heads: string[] }) {
-  return (
-    <div className="grid h-[40px] items-center rounded-[8px] bg-white/[0.05] text-[14px] font-medium text-[rgba(207,207,207,0.48)]" style={{ gridTemplateColumns: cols }}>
-      {heads.map((h) => <span key={h} className="px-2">{h}</span>)}
-    </div>
-  )
-}
-
-const dim = 'text-[14px] font-medium text-[rgba(207,207,207,0.48)]'
-const bright = 'text-[14px] font-medium text-[#cfcfcf]'
-
 /* ---------- sidebar ---------- */
 
-type Item = { label: string; icon: string; size?: number; badge?: number; active?: boolean }
+type Item = { label: string; icon: string; size?: number; badge?: number; active?: boolean; href?: string }
 const NAV: { group: string; items: Item[] }[] = [
   { group: 'Main', items: [
     { label: 'Dashboard', icon: I.home, size: 20, active: true }, { label: 'Wallets', icon: I.wallet, size: 18 },
@@ -134,21 +124,25 @@ const GroupLabel = ({ children, open }: { children: ReactNode; open?: boolean })
 )
 
 function NavRow({ it, delay }: { it: Item; delay: number }) {
+  const Tag = it.href ? motion.a : motion.div
   return (
-    <motion.div
+    <Tag
+      {...(it.href ? { href: it.href } : {})}
       initial={{ opacity: 0, x: -12 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay, duration: 0.5, ease }}
-      className={`flex items-center justify-between rounded-[8px] p-2 ${it.active ? 'bg-white/[0.07]' : ''}`}
+      className={`flex items-center justify-between rounded-[8px] p-2 ${it.active ? 'bg-white/[0.07]' : it.href ? 'transition-colors hover:bg-white/[0.04]' : ''}`}
     >
       <div className="flex items-center gap-3">
         <Icon d={it.icon} size={it.size ?? 18} className={it.active ? 'text-[#cfcfcf]' : 'text-[#727279]'} />
         <p className={`text-[18px] leading-[normal] ${it.active ? 'text-[#cfcfcf]' : 'text-[#727279]'}`}>{it.label}</p>
       </div>
       {it.badge && <span className="flex size-[18px] items-center justify-center rounded-full bg-brand text-[12px] font-medium text-[#e6edf3]">{it.badge}</span>}
-    </motion.div>
+    </Tag>
   )
 }
 
-function Sidebar() {
+const ROUTES: Record<string, string> = { Dashboard: '#/dashboard', Wallets: '#/wallets', Payments: '#/payments', Permissions: '#/permissions' }
+
+export function Sidebar({ active = 'Dashboard', links = false }: { active?: string; links?: boolean }) {
   return (
     <div className="absolute left-0 top-0 flex h-[1024px] w-[300px] flex-col items-center justify-between border-r border-[#232323] bg-[#171717] p-4">
       <div className="flex w-[270px] flex-col gap-6">
@@ -171,7 +165,7 @@ function Sidebar() {
               <div className="flex flex-col gap-3">
                 <GroupLabel>{g.group}</GroupLabel>
                 <div className="flex flex-col gap-2">
-                  {g.items.map((it, i) => <NavRow key={it.label} it={it} delay={0.4 + gi * 0.12 + i * 0.06} />)}
+                  {g.items.map((it, i) => <NavRow key={it.label} it={{ ...it, active: it.label === active, href: links ? ROUTES[it.label] : undefined }} delay={0.4 + gi * 0.12 + i * 0.06} />)}
                 </div>
               </div>
             </div>
@@ -189,7 +183,7 @@ function Sidebar() {
         <div className="h-[56px] rounded-[8px] bg-[#1c1c1c] p-1">
           <div className="flex size-full items-center justify-between rounded-[6px] bg-white/[0.03] px-3 py-1">
             <div className="flex items-center gap-2">
-              <Avatar name="Daniel Gbesimowo" tone="lavender" size={28} />
+              <img src={profile} alt="Daniel Gbesimowo" width={28} height={28} className="block size-7 shrink-0" />
               <div className="flex w-[142px] flex-col gap-[2px] font-medium">
                 <p className="text-[14px] leading-[normal] text-[#cdcdcd]">Daniel Gbesimowo</p>
                 <p className="text-[12px] leading-[normal] text-[rgba(149,149,156,0.57)]">Treasury Lead</p>
@@ -205,11 +199,11 @@ function Sidebar() {
 
 /* ---------- top bar ---------- */
 
-const TEAM: { n: string; t: AvatarTone }[] = [
-  { n: 'Maya Rodriguez', t: 'sand' }, { n: 'Amare Lee', t: 'pink' }, { n: 'Daniel Ross', t: 'lavender' }, { n: 'Priya Solis', t: 'cocoa' },
+export const TEAM: { n: string; img: string }[] = [
+  { n: 'Maya Rodriguez', img: team1 }, { n: 'Amare Lee', img: team2 }, { n: 'Daniel Ross', img: team3 }, { n: 'Priya Solis', img: team4 },
 ]
 
-const ringBtn = 'flex items-center rounded-[8px] border-2 border-[rgba(170,206,255,0.11)] p-2 gap-1'
+export const ringBtn = 'flex items-center rounded-[8px] border-2 border-[rgba(170,206,255,0.11)] p-2 gap-1'
 
 function TopBar() {
   return (
@@ -228,7 +222,7 @@ function TopBar() {
         <div className="flex items-center">
           {TEAM.map((m, i) => (
             <motion.span key={m.n} className="-mr-3 inline-flex" initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={view} transition={{ delay: 0.5 + i * 0.08, type: 'spring', stiffness: 380, damping: 18 }}>
-              <Avatar name={m.n} tone={m.t} size={28} ring />
+              <img src={m.img} alt={m.n} width={28} height={28} className="block size-7" />
             </motion.span>
           ))}
           <span className="rounded-[20px] bg-[#303030] p-1 text-[12px] font-medium text-[#cfcfcf]">+5</span>
@@ -444,58 +438,157 @@ function ChartPanel() {
   )
 }
 
-/* ---------- chain balances ---------- */
+/* ---------- v2 building blocks (design system: Badge, Chain tag, Signer stack, Button) ---------- */
 
-const BALANCES: { chain: Chain; name: string; value: string; pct: string; fill: number; solid: string; track: string }[] = [
-  { chain: 'eth', name: 'Ethereum', value: '$1.84m', pct: '38.6%', fill: 94, solid: '#74a0f3', track: 'rgba(116,160,243,0.44)' },
-  { chain: 'sol', name: 'Solana', value: '$960k', pct: '19.9%', fill: 73, solid: '#4be6c0', track: 'rgba(75,230,192,0.44)' },
-  { chain: 'sol', name: 'Solana', value: '$960k', pct: '19.9%', fill: 61, solid: '#4be6c0', track: 'rgba(75,230,192,0.44)' },
-  { chain: 'arb', name: 'Arbitrum', value: '$820k', pct: '17.0%', fill: 47.58, solid: '#f24800', track: 'rgba(242,72,0,0.44)' },
-  { chain: 'pol', name: 'Polygon', value: '$640k', pct: '13.3%', fill: 37.82, solid: '#a627c2', track: 'rgba(126,61,225,0.44)' },
-  { chain: 'base', name: 'Base', value: '$560k', pct: '11.6%', fill: 23.18, solid: '#0052ff', track: 'rgba(0,82,255,0.44)' },
+type Tone = 'success' | 'warning' | 'info' | 'neutral' | 'danger' | 'violet'
+const TONE: Record<Tone, { bg: string; fg: string; dot: string }> = {
+  success: { bg: '#0c2a22', fg: '#00c896', dot: dotSuccess },
+  warning: { bg: '#33250c', fg: '#f5a623', dot: dotWarning },
+  info: { bg: '#16223a', fg: '#74a0f3', dot: dotInfo },
+  neutral: { bg: '#272727', fg: '#95959c', dot: dotNeutral },
+  danger: { bg: '#331414', fg: '#ff4d4d', dot: dotDanger },
+  violet: { bg: '#261d36', fg: '#cba7f5', dot: dotViolet },
+}
+
+function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
+  const t = TONE[tone]
+  return (
+    <span className="inline-flex shrink-0 items-center gap-[6px] whitespace-nowrap rounded-full px-2 py-[2px] text-[12px] font-medium leading-[1.4]" style={{ background: t.bg, color: t.fg }}>
+      <img alt="" src={t.dot} width={6} height={6} className="block size-[6px]" />
+      {children}
+    </span>
+  )
+}
+
+const LOGO: Record<Chain, { src: string; round: boolean }> = {
+  eth: { src: logoEthereum, round: true },
+  sol: { src: logoSolana, round: false },
+  arb: { src: logoArbitrum, round: false },
+  pol: { src: logoPolygon, round: true },
+  base: { src: logoBase, round: true },
+}
+const TICKER: Record<Chain, string> = { eth: 'ETH', sol: 'SOL', arb: 'ARB', pol: 'POL', base: 'BASE' }
+
+function ChainLogo({ chain, size = 18 }: { chain: Chain; size?: number }) {
+  const l = LOGO[chain]
+  return (
+    <span className={`relative inline-block shrink-0 overflow-hidden ${l.round ? 'rounded-full' : ''}`} style={{ width: size, height: size }}>
+      <img alt="" src={l.src} className="absolute inset-0 block size-full max-w-none" />
+    </span>
+  )
+}
+
+/** Chain identifier: real logo + ticker (or full name). */
+function ChainTag({ chain, label }: { chain: Chain; label?: string }) {
+  return (
+    <span className="flex items-center gap-[6px]">
+      <ChainLogo chain={chain} />
+      <span className="whitespace-nowrap text-[13px] font-medium leading-[1.5] text-[#cfcfcf]" aria-label={CHAIN_LABEL[chain]}>{label ?? TICKER[chain]}</span>
+    </span>
+  )
+}
+
+const SIGNER_IMGS = [signer1, signer2, signer3]
+
+/** Signature progress: signed avatars full opacity, pending ones dimmed. */
+function SignerStack({ signed, total }: { signed: number; total: number }) {
+  const done = signed === total
+  return (
+    <span className="flex items-center gap-2">
+      <span className="isolate flex items-center">
+        {SIGNER_IMGS.slice(0, total).map((src, k) => (
+          <img
+            key={src} alt="" src={src}
+            className={`relative size-6 shrink-0 rounded-full border-[1.5px] border-[#171717] object-cover ${k < total - 1 ? 'mr-[-6px]' : ''} ${k < signed ? '' : 'opacity-35'}`}
+            style={{ zIndex: 3 - k }}
+          />
+        ))}
+      </span>
+      <span className={`whitespace-nowrap text-[13px] font-medium leading-[1.5] ${done ? 'text-success' : 'text-[#cfcfcf]'}`}>{signed}/{total}</span>
+    </span>
+  )
+}
+
+type BtnKind = 'primary' | 'secondary' | 'ghost'
+const BTN: Record<BtnKind, string> = {
+  primary: 'bg-brand text-white shadow-[0_2px_5px_rgba(242,71,0,0.28),inset_0_1px_0_rgba(255,255,255,0.2)]',
+  secondary: 'border border-[#303030] bg-[#272727] text-white',
+  ghost: 'border border-[#232323] text-[#cfcfcf]',
+}
+function SmallButton({ kind = 'ghost', icon, children }: { kind?: BtnKind; icon?: string; children: ReactNode }) {
+  return (
+    <span className={`inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[6px] px-[10px] py-1 text-[12px] font-medium leading-[1.4] ${BTN[kind]}`}>
+      {icon && <img alt="" src={icon} width={16} height={16} className="block size-4" />}
+      {children}
+    </span>
+  )
+}
+
+function PanelHeader({ title, sub, right }: { title: string; sub: string; right?: ReactNode }) {
+  return (
+    <div className="flex w-full shrink-0 items-center justify-between">
+      <div className="flex flex-col gap-[2px] whitespace-nowrap leading-[1.4]">
+        <p className="text-[20px] font-semibold tracking-[-0.1px] text-white">{title}</p>
+        <p className="text-[12px] font-medium text-[#727279]">{sub}</p>
+      </div>
+      {right}
+    </div>
+  )
+}
+
+const muted = 'text-[12px] font-medium leading-[1.4] text-[#727279]'
+const mono = "font-['JetBrains_Mono',ui-monospace,SFMono-Regular,Menlo,monospace] text-[11px] leading-[1.4] text-[#95959c]"
+
+/* ---------- chain allocation ---------- */
+
+const ALLOC: { chain: Chain; value: string; pct: string; seg: number; fill: number; color: string; warn?: boolean }[] = [
+  { chain: 'eth', value: '$1.84M', pct: '38.2%', seg: 122, fill: 86, color: '#627eea', warn: true },
+  { chain: 'sol', value: '$960K', pct: '19.9%', seg: 64, fill: 45, color: '#14f195' },
+  { chain: 'arb', value: '$820K', pct: '17.0%', seg: 54, fill: 38, color: '#28a0f0' },
+  { chain: 'pol', value: '$640K', pct: '13.3%', seg: 43, fill: 30, color: '#8247e5' },
+  { chain: 'base', value: '$560K', pct: '11.6%', seg: 37, fill: 26, color: '#0052ff' },
 ]
 
-function BalancesPanel() {
+function ChainAllocation() {
   return (
-    <Box x={994} y={255} w={414} h={438} delay={0.6}>
-      <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-        <Title>Chain Balances</Title>
-        <div className="flex items-center gap-2 rounded-[54px] bg-[#272727] p-2">
-          <LiveDot size={12} />
-          <span className="text-[12px] font-medium text-[#cfcfcf]">Live</span>
-        </div>
+    <Box x={994} y={255} w={414} h={438} delay={0.6} className="flex flex-col items-start gap-[18px] overflow-hidden p-4">
+      <PanelHeader title="Chain Allocation" sub="5 chains · 5 wallets" right={<Badge tone="success">Live</Badge>} />
+      <div className="flex flex-col gap-[2px] whitespace-nowrap">
+        <p className={muted}>Total value</p>
+        <p className="text-[24px] font-semibold leading-[1.3] tracking-[-0.36px] text-white">
+          <CountUp to={4820000} duration={1.8} format={(n) => `$${Math.round(n).toLocaleString('en-US')}`} />
+        </p>
       </div>
-      <div className="absolute left-4 top-[84px] flex w-[382px] flex-col gap-6">
-        {BALANCES.map((b, i) => (
+      <div className="flex w-full items-center gap-[3px]">
+        {ALLOC.map((a, i) => (
+          <motion.span
+            key={a.chain} className="h-2 shrink-0 origin-left rounded-[2px]" style={{ width: a.seg, background: a.color }}
+            initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={view} transition={{ delay: 0.9 + i * 0.08, duration: 0.6, ease }}
+          />
+        ))}
+      </div>
+      <div className="flex w-full flex-col gap-[14px]">
+        {ALLOC.map((a, i) => (
           <motion.div
-            key={i} className="flex items-center justify-between"
-            initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay: 0.9 + i * 0.09, duration: 0.5, ease }}
+            key={a.chain} className="flex w-full items-center gap-3"
+            initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay: 1 + i * 0.09, duration: 0.5, ease }}
           >
-            <div className="flex w-[248px] items-center justify-between">
-              <div className="flex items-center gap-2">
-                <ChainIcon chain={b.chain} size={24} />
-                <p className="text-[16px] text-[#cfcfcf]">{b.name}</p>
-              </div>
-              <div className="relative h-[9px] w-[113px] rounded-[9px]" style={{ background: b.track }}>
-                <motion.div
-                  className="absolute left-0 top-0 h-full rounded-[9px]" style={{ background: b.solid }}
-                  initial={{ width: 0 }} whileInView={{ width: b.fill }} viewport={view} transition={{ delay: 1.1 + i * 0.1, duration: 1.1, ease }}
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-4 text-[16px]">
-              <p className="font-semibold text-[#cfcfcf]">{b.value}</p>
-              <p className="font-medium text-[#727279]">{b.pct}</p>
-            </div>
+            <span className="w-[104px] shrink-0"><ChainTag chain={a.chain} label={CHAIN_LABEL[a.chain]} /></span>
+            <span className="relative h-1 min-w-px flex-1 overflow-hidden rounded-[2px] bg-[#272727]">
+              <motion.span
+                className="absolute left-0 top-0 h-1 rounded-[2px]" style={{ background: a.color }}
+                initial={{ width: 0 }} whileInView={{ width: a.fill }} viewport={view} transition={{ delay: 1.2 + i * 0.1, duration: 1, ease }}
+              />
+            </span>
+            <span className="w-14 shrink-0 text-right text-[13px] font-medium leading-[1.5] text-white">{a.value}</span>
+            <span className={`w-11 shrink-0 text-right text-[13px] leading-[1.5] ${a.warn ? 'font-medium text-warning' : 'text-[#727279]'}`}>{a.pct}</span>
           </motion.div>
         ))}
       </div>
-      <div className="absolute inset-x-4 bottom-4 flex flex-col gap-[13px]">
-        <div className="h-px bg-white/[0.07]" />
-        <div className="flex items-start justify-between">
-          <p className="text-[14px] font-medium text-[#727279]">Total across 5 chains.</p>
-          <p className="text-[16px] font-semibold text-[#cfcfcf]">$4.82m</p>
-        </div>
+      <div className="min-h-px flex-1" />
+      <div className="flex w-full items-center gap-2 rounded-[8px] bg-[#33250c] px-3 py-[10px]">
+        <img alt="" src={iconAlert} width={16} height={16} className="block size-4 shrink-0" />
+        <p className="min-w-px flex-1 text-[12px] font-medium leading-[1.4] text-warning">ETH is 1.8 pts below the 40% per-chain limit</p>
       </div>
     </Box>
   )
@@ -503,151 +596,182 @@ function BalancesPanel() {
 
 /* ---------- approval queue ---------- */
 
-const QUEUE_COLS = '108px 187px 146px 1fr 1fr 111px 1fr'
-const QUEUE: { c: Chain; sym: string; label: string; wallet: string; addr: string; signed: number; amount: string; status: 'Needs you' | 'Pending' | 'New' }[] = [
-  { c: 'eth', sym: 'ETH', label: 'Contributor Payroll', wallet: 'Ops Multisig', addr: '0x4a2f...8b91', signed: 2, amount: '$24,000', status: 'Needs you' },
-  { c: 'arb', sym: 'ARB', label: 'Grant Disbursement', wallet: 'Grant Multisig', addr: '0x3b1a...1b11', signed: 2, amount: '$24,000', status: 'Needs you' },
-  { c: 'sol', sym: 'SOL', label: 'Protocol Fee Sweep', wallet: 'Grant Multisig', addr: '0x5b3f...9c93', signed: 1, amount: '$2,200', status: 'Pending' },
-  { c: 'base', sym: 'BASE', label: 'Grant Disbursement', wallet: 'Base Ops', addr: '0x5b3f...9c93', signed: 0, amount: '$8,500', status: 'New' },
-  { c: 'pol', sym: 'POL', label: 'Contributor Payroll', wallet: 'Polygon Liquid', addr: '0x4a2f...8b91', signed: 0, amount: '$2,200', status: 'New' },
+type QueueRow = {
+  chain: Chain; title: string; sub: string; to: string; signed: number; total: number; amount: string
+  status: { tone: Tone; label: string }; action: 'sign' | 'open' | 'execute'; mine?: boolean
+}
+const QUEUE: QueueRow[] = [
+  { chain: 'eth', title: 'Contributor payroll — May', sub: 'Ops Multisig · 3-of-5', to: '0x9c3d…2f4a', signed: 2, total: 3, amount: '$24,000', status: { tone: 'info', label: 'Needs your signature' }, action: 'sign', mine: true },
+  { chain: 'sol', title: 'Gitcoin grant round 21', sub: 'Grants Multisig · 3-of-5', to: 'GtcN…4p2Q', signed: 1, total: 3, amount: '$8,500', status: { tone: 'warning', label: 'Awaiting 2 signers' }, action: 'open' },
+  { chain: 'base', title: 'RPC & infrastructure', sub: 'Base Ops · 2-of-3', to: '0x51a0…7e2d', signed: 1, total: 2, amount: '$2,200', status: { tone: 'warning', label: 'Awaiting 1 signer' }, action: 'open' },
+  { chain: 'pol', title: 'Liquidity top-up', sub: 'Polygon Liquidity · 2-of-3', to: '0x88c1…09ab', signed: 0, total: 2, amount: '$12,000', status: { tone: 'neutral', label: 'New' }, action: 'open' },
+  { chain: 'eth', title: 'Security audit — Q2 review', sub: 'Ops Multisig · 3-of-5', to: '0x3f1c…a2b8', signed: 3, total: 3, amount: '$48,000', status: { tone: 'success', label: 'Ready to execute' }, action: 'execute' },
 ]
-const STATUS = {
-  'Needs you': 'rounded-[42px] bg-[rgba(116,160,243,0.28)] text-[#74a0f3]',
-  Pending: 'rounded-[42px] bg-[rgba(245,166,35,0.14)] text-warning',
-  New: 'rounded-[54px] bg-[rgba(0,254,190,0.12)] text-success',
-} as const
 
-const SIGNERS: AvatarTone[][] = [['pink', 'sand', 'slate'], ['pink', 'lavender', 'slate'], ['lavender', 'slate', 'cocoa'], ['slate', 'cocoa', 'slate'], ['slate', 'cocoa', 'slate']]
+const QCELL = { chain: 'w-20', to: 'w-[130px]', sig: 'w-24', amount: 'w-[100px] justify-end', status: 'w-[172px]', action: 'w-20 justify-end' }
+const cell = 'flex shrink-0 items-center overflow-hidden'
 
 function ApprovalQueue() {
   return (
-    <Box x={328} y={717} w={1080} h={381} delay={0.7}>
-      <div className="absolute inset-4 flex flex-col gap-6">
-        <div className="flex items-center justify-between"><Title>Approval Queue</Title><ViewAll /></div>
-        <div>
-          <HeadRow cols={QUEUE_COLS} heads={['Chain', 'Label', 'Wallet', 'Address', 'Signed', 'Amount', 'Status']} />
-          {QUEUE.map((r, i) => (
-            <Row key={i} i={i} cols={QUEUE_COLS}>
-              <span className="flex items-center gap-1 px-2"><ChainIcon chain={r.c} size={20} /><span className={dim}>{r.sym}</span></span>
-              <span className={`px-2 ${bright}`}>{r.label}</span>
-              <span className={`px-2 ${dim}`}>{r.wallet}</span>
-              <span className="px-2"><span className={`inline-block rounded-[54px] bg-[#272727] px-2 py-1 ${dim}`}>{r.addr}</span></span>
-              <span className="flex items-center gap-2 px-2">
-                <span className="flex">
-                  {[0, 1, 2].map((k) => (
-                    <span key={k} className={`-mr-2 last:mr-0 ${k < r.signed ? '' : 'opacity-45'}`}><Avatar name={`Signer ${k + 1}`} tone={SIGNERS[i][k]} size={20} ring /></span>
-                  ))}
-                </span>
-                <span className={dim}>{r.signed}/3 Signed</span>
-              </span>
-              <span className={`px-2 ${dim}`}>{r.amount}</span>
-              <span className="px-2"><span className={`inline-block px-2 py-1 text-[12px] font-medium ${STATUS[r.status]}`}>{r.status}</span></span>
-            </Row>
-          ))}
-        </div>
-        <p className="text-[14px] font-medium text-[#727279]">Showing 5 out of 10 pending proposals</p>
+    <Box x={328} y={717} w={1080} h={517} delay={0.7} className="flex flex-col items-start gap-[14px] overflow-hidden p-4">
+      <PanelHeader
+        title="Approval Queue" sub="5 of 10 proposals awaiting signatures across 4 wallets"
+        right={<div className="flex items-center gap-2"><SmallButton icon={iconFilter}>Filter</SmallButton><SmallButton>View all</SmallButton></div>}
+      />
+      <div className={`flex w-full shrink-0 items-center gap-5 rounded-[8px] bg-[#141414] px-3 py-2 ${muted}`}>
+        <span className={`${cell} ${QCELL.chain}`}>Chain</span>
+        <span className="flex min-w-px flex-1 items-center">Proposal</span>
+        <span className={`${cell} ${QCELL.to}`}>Recipient</span>
+        <span className={`${cell} ${QCELL.sig}`}>Signatures</span>
+        <span className={`${cell} ${QCELL.amount}`}>Amount</span>
+        <span className={`${cell} ${QCELL.status}`}>Status</span>
+        <span className={`${cell} ${QCELL.action}`} />
       </div>
+      {QUEUE.map((r, i) => (
+        <motion.div
+          key={r.title}
+          className={`flex w-full shrink-0 items-center gap-5 p-3 ${r.mine ? 'rounded-[8px] bg-[#16223a]' : 'border-b border-[#232323]'}`}
+          initial={{ opacity: 0, x: -14 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay: 1.1 + i * 0.1, duration: 0.55, ease }}
+        >
+          <span className={`${cell} ${QCELL.chain}`}><ChainTag chain={r.chain} /></span>
+          <span className="flex min-w-px flex-1 flex-col items-start gap-[2px] overflow-hidden whitespace-nowrap font-medium">
+            <span className="text-[13px] leading-[1.5] text-white">{r.title}</span>
+            <span className="text-[12px] leading-[1.4] text-[#727279]">{r.sub}</span>
+          </span>
+          <span className={`${cell} ${QCELL.to} gap-[6px]`}>
+            <span className={`whitespace-nowrap ${mono}`}>{r.to}</span>
+            <img alt="" src={iconCopy} width={12} height={12} className="block size-3" />
+          </span>
+          <span className={`${cell} ${QCELL.sig}`}><SignerStack signed={r.signed} total={r.total} /></span>
+          <span className={`${cell} ${QCELL.amount}`}>
+            <span className="flex flex-col items-end whitespace-nowrap font-medium">
+              <span className="text-[13px] leading-[1.5] text-white">{r.amount}</span>
+              <span className="text-[11px] leading-[1.3] text-[#727279]">USDC</span>
+            </span>
+          </span>
+          <span className={`${cell} ${QCELL.status}`}><Badge tone={r.status.tone}>{r.status.label}</Badge></span>
+          <span className={`${cell} ${QCELL.action}`}>
+            {r.action === 'sign' && <SmallButton kind="primary" icon={iconSign}>Sign</SmallButton>}
+            {r.action === 'execute' && <SmallButton kind="secondary">Execute</SmallButton>}
+            {r.action === 'open' && <img alt="" src={iconArrowRight} width={18} height={18} className="block size-[18px]" />}
+          </span>
+        </motion.div>
+      ))}
     </Box>
   )
 }
 
 /* ---------- recent activity ---------- */
 
-const ACT_COLS = '181px 111px 1fr 1fr 1fr'
-const ACTIVITY: { kind: 'out' | 'in' | 'sig'; name: string; c: Chain; sym: string; amount: string; tone: 'out' | 'in' | 'dim'; status: 'Confirmed' | 'Signed' | 'Pending'; time: string }[] = [
-  { kind: 'out', name: 'USDC Transfer', c: 'base', sym: 'BASE', amount: '-$12000', tone: 'out', status: 'Confirmed', time: '2 min ago' },
-  { kind: 'in', name: 'ETH recieved', c: 'eth', sym: 'ETH', amount: '+$44000', tone: 'in', status: 'Confirmed', time: '18 min ago' },
-  { kind: 'sig', name: 'Multisig  confirmed', c: 'arb', sym: 'ARB', amount: '3/3', tone: 'dim', status: 'Signed', time: '1h ago' },
-  { kind: 'out', name: 'DAI Payroll', c: 'eth', sym: 'ETH', amount: '-$12000', tone: 'out', status: 'Confirmed', time: '3h ago' },
-  { kind: 'out', name: 'Grant Disbursement', c: 'sol', sym: 'SOL', amount: '$8500', tone: 'dim', status: 'Pending', time: '5h ago' },
-  { kind: 'out', name: 'Bridge Fee', c: 'pol', sym: 'POL', amount: '-$42', tone: 'out', status: 'Confirmed', time: 'Yesterday' },
+type Kind = 'out' | 'in' | 'sig'
+const KIND: Record<Kind, { bg: string; icon: string }> = {
+  out: { bg: '#272727', icon: iconArrowUpRight },
+  in: { bg: '#0c2a22', icon: iconArrowDownLeft },
+  sig: { bg: '#261d36', icon: iconSignature },
+}
+const ACTIVITY: { kind: Kind; title: string; wallet: string; chain: Chain; amount: string; tone: 'out' | 'in' | 'plain'; status: { tone: Tone; label: string }; time: string }[] = [
+  { kind: 'out', title: 'USDC transfer', wallet: 'Base Ops', chain: 'base', amount: '−$12,000', tone: 'out', status: { tone: 'success', label: 'Confirmed' }, time: '2 min ago' },
+  { kind: 'in', title: 'ETH received', wallet: 'Ops Multisig', chain: 'eth', amount: '+$44,200', tone: 'in', status: { tone: 'success', label: 'Confirmed' }, time: '18 min ago' },
+  { kind: 'sig', title: 'Multisig threshold met', wallet: 'Grants Multisig', chain: 'sol', amount: '3/3 signed', tone: 'plain', status: { tone: 'violet', label: 'Signed' }, time: '1 h ago' },
+  { kind: 'out', title: 'DAI payroll', wallet: 'Ops Multisig', chain: 'eth', amount: '−$28,000', tone: 'out', status: { tone: 'success', label: 'Confirmed' }, time: '3 h ago' },
+  { kind: 'out', title: 'Bridge fee', wallet: 'Polygon Liquidity', chain: 'pol', amount: '−$42', tone: 'out', status: { tone: 'danger', label: 'Failed' }, time: 'Yesterday' },
 ]
-const ACT_STATUS = {
-  Confirmed: 'rounded-[54px] bg-[rgba(0,254,190,0.12)] text-success',
-  Signed: 'rounded-[54px] bg-[rgba(132,39,194,0.2)] text-[#8427c2]',
-  Pending: 'rounded-[42px] bg-[rgba(245,166,35,0.14)] text-warning',
-} as const
+const AMOUNT_TONE = { out: 'text-danger', in: 'text-success', plain: 'text-[#cfcfcf]' } as const
 
 function RecentActivity() {
   return (
-    <Box x={328} y={1122} w={637} h={409} delay={0.8}>
-      <div className="absolute left-4 top-4 flex w-[605px] flex-col gap-4">
-        <div className="flex items-center justify-between"><Title>Recent Activity</Title><ViewAll /></div>
-        <div>
-          <HeadRow cols={ACT_COLS} heads={['Transaction', 'Chain', 'Amount', 'Status', 'Time']} />
-          {ACTIVITY.map((r, i) => (
-            <Row key={i} i={i + 2} cols={ACT_COLS}>
-              <span className="flex items-center gap-2 px-2">
-                {r.kind === 'sig' ? (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-brand text-[10px] font-medium text-white">SIG</span>
-                ) : (
-                  <Icon d={I.upRight} size={20} className={`${r.kind === 'in' ? 'rotate-180 text-success' : 'text-danger'}`} />
-                )}
-                <span className={`whitespace-pre ${bright}`}>{r.name}</span>
-              </span>
-              <span className="flex items-center gap-1 px-2"><ChainIcon chain={r.c} size={20} /><span className={dim}>{r.sym}</span></span>
-              <span className={`px-2 text-[14px] font-medium ${r.tone === 'out' ? 'text-danger' : r.tone === 'in' ? 'text-success' : 'text-[rgba(207,207,207,0.48)]'}`}>{r.amount}</span>
-              <span className="px-2"><span className={`inline-block px-2 py-1 text-[12px] font-medium ${ACT_STATUS[r.status]}`}>{r.status}</span></span>
-              <span className={`px-2 ${dim}`}>{r.time}</span>
-            </Row>
-          ))}
-        </div>
-        <p className="text-[14px] font-medium text-[#727279]">Last Synced <motion.span animate={{ opacity: [1, 0.45, 1] }} transition={{ duration: 2.4, repeat: Infinity }}>42s</motion.span> ago</p>
+    <Box x={328} y={1252} w={637} h={497} delay={0.8} className="flex flex-col items-start gap-[14px] overflow-hidden p-4">
+      <PanelHeader title="Recent Activity" sub="Last 24 hours · synced 42s ago" right={<SmallButton>View ledger</SmallButton>} />
+      <div className={`flex w-full shrink-0 items-center gap-3 rounded-[8px] bg-[#141414] px-3 py-2 ${muted}`}>
+        <span className="flex min-w-px flex-1 items-center">Transaction</span>
+        <span className={`${cell} w-[76px]`}>Chain</span>
+        <span className={`${cell} w-[92px] justify-end`}>Amount</span>
+        <span className={`${cell} w-[100px]`}>Status</span>
+        <span className={`${cell} w-[70px] justify-end`}>Time</span>
       </div>
+      {ACTIVITY.map((r, i) => (
+        <motion.div
+          key={r.title}
+          className="flex w-full shrink-0 items-center gap-3 border-b border-[#232323] px-3 py-[11px]"
+          initial={{ opacity: 0, x: -14 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay: 1.3 + i * 0.1, duration: 0.55, ease }}
+        >
+          <span className="flex min-w-px flex-1 items-center gap-[10px] overflow-hidden">
+            <span className="flex size-[30px] shrink-0 items-center justify-center rounded-[8px]" style={{ background: KIND[r.kind].bg }}>
+              <img alt="" src={KIND[r.kind].icon} width={16} height={16} className="block size-4" />
+            </span>
+            <span className="flex flex-col items-start gap-px whitespace-nowrap font-medium">
+              <span className="text-[13px] leading-[1.5] text-white">{r.title}</span>
+              <span className="text-[12px] leading-[1.4] text-[#727279]">{r.wallet}</span>
+            </span>
+          </span>
+          <span className={`${cell} w-[76px]`}><ChainTag chain={r.chain} /></span>
+          <span className={`${cell} w-[92px] justify-end whitespace-nowrap text-[13px] font-medium leading-[1.5] ${AMOUNT_TONE[r.tone]}`}>{r.amount}</span>
+          <span className={`${cell} w-[100px]`}><Badge tone={r.status.tone}>{r.status.label}</Badge></span>
+          <span className={`${cell} w-[70px] justify-end whitespace-nowrap ${muted}`}>{r.time}</span>
+        </motion.div>
+      ))}
     </Box>
   )
 }
 
 /* ---------- risk alerts ---------- */
 
-function Alert({ color, title, body, primary, delay }: { color: string; title: string; body: string; primary: string; delay: number }) {
-  const btn = 'rounded-[8px] border-2 border-[rgba(170,206,255,0.11)] px-2 py-1 text-[14px] font-medium text-white'
-  return (
-    <motion.div
-      className="flex items-stretch gap-[14px]"
-      initial={{ opacity: 0, x: 16 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay, duration: 0.6, ease }}
-    >
-      <motion.span className="w-[3px] shrink-0 rounded-[3px]" style={{ background: color }} animate={{ opacity: [1, 0.55, 1] }} transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }} />
-      <div className="flex flex-col gap-3">
-        <p className="text-[14px] font-medium" style={{ color }}>{title}</p>
-        <p className="w-[366px] text-[14px] font-medium leading-[17px] text-[rgba(207,207,207,0.48)]">{body}</p>
-        <div className="flex items-center gap-3">
-          <span className={`${btn} bg-brand`}>{primary}</span>
-          <span className={`${btn} bg-[#272727]`}>Dismiss</span>
-        </div>
-      </div>
-    </motion.div>
-  )
-}
+const ALERTS: { level: string; color: string; time: string; title: string; body: string; actions?: [ReactNode, ReactNode] }[] = [
+  {
+    level: 'Critical', color: '#ff4d4d', time: '2 min ago', title: 'ETH concentration at 38.2%',
+    body: 'Ops Multisig is 1.8 pts from the 40% policy limit. Two queued inflows would breach it.',
+    actions: [<SmallButton key="a" kind="primary">Rebalance</SmallButton>, <SmallButton key="b">Dismiss</SmallButton>],
+  },
+  {
+    level: 'Warning', color: '#f5a623', time: '1 h ago', title: 'Unusual outflow — Grants Multisig',
+    body: '$18,000 USDC left in a 2-hour window, 4× the 30-day average.',
+    actions: [<SmallButton key="a" kind="secondary">Review</SmallButton>, <SmallButton key="b">Snooze</SmallButton>],
+  },
+  {
+    level: 'Watching', color: '#74a0f3', time: '3 h ago', title: 'Polygon gas at 4× baseline',
+    body: 'Non-urgent POL transactions are queued until fees normalise.',
+  },
+]
 
 function RiskAlerts() {
   return (
-    <Box x={989} y={1122} w={419} h={409} delay={0.9}>
-      <div className="absolute inset-x-4 top-4 flex h-[377px] flex-col justify-between">
-        <div className="flex items-center justify-between"><Title>Risk Alerts</Title><ViewAll /></div>
-        <div className="flex flex-col gap-9">
-          <Alert delay={1.2} color="#ff4d4d" title="ETH concentration at 38.6%" primary="Rebalance" body="Ops Multisig holds 38.6 of total treasury. Policy limit is 40%. Two pending inflows could breach this threshold before end of week" />
-          <Alert delay={1.4} color="#f5a623" title="Unusual outflow - ARB wallet" primary="VIew transaction" body="$18,000 USDC moved from Grants Multisig within a 2-hour window. Outlow velocity is 4X the 30 day average" />
-        </div>
-        <p className="text-[14px] font-medium text-[#727279]">2 active </p>
-      </div>
+    <Box x={989} y={1252} w={419} h={497} delay={0.9} className="flex flex-col items-start gap-3 overflow-hidden p-4">
+      <PanelHeader title="Risk Alerts" sub="2 active · 1 watching" right={<Badge tone="danger">2 active</Badge>} />
+      {ALERTS.map((a, i) => (
+        <motion.div
+          key={a.title}
+          className="flex w-full shrink-0 items-start gap-3 rounded-[10px] border border-[#232323] bg-[#141414] px-[14px] py-3"
+          initial={{ opacity: 0, x: 16 }} whileInView={{ opacity: 1, x: 0 }} viewport={view} transition={{ delay: 1.2 + i * 0.15, duration: 0.6, ease }}
+        >
+          <span className="w-[3px] shrink-0 self-stretch rounded-[2px]" style={{ background: a.color }} />
+          <div className="flex min-w-px flex-1 flex-col items-start gap-[6px]">
+            <div className="flex w-full items-center justify-between whitespace-nowrap text-[11px] leading-[1.3]">
+              <span className="font-semibold uppercase tracking-[0.66px]" style={{ color: a.color }}>{a.level}</span>
+              <span className="font-medium text-[#727279]">{a.time}</span>
+            </div>
+            <p className="whitespace-nowrap text-[13px] font-medium leading-[1.5] text-white">{a.title}</p>
+            <p className="text-[12px] font-medium leading-[1.4] text-[#95959c]">{a.body}</p>
+            {a.actions && <div className="flex items-center gap-2">{a.actions}</div>}
+          </div>
+        </motion.div>
+      ))}
     </Box>
   )
 }
 
 /* ---------- the dashboard ---------- */
 
-export function Dashboard() {
+export function Dashboard({ links = false }: { links?: boolean }) {
   return (
     <div
       className="relative overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#161616] font-sans"
       style={{ width: DASHBOARD_SIZE.width, height: DASHBOARD_SIZE.height }}
     >
-      <Sidebar />
+      <Sidebar links={links} />
       <TopBar />
       <KpiSection />
       <ChartPanel />
-      <BalancesPanel />
+      <ChainAllocation />
       <ApprovalQueue />
       <RecentActivity />
       <RiskAlerts />

@@ -3,7 +3,7 @@ import { Pill } from './ui/Pill'
 import { Button } from './ui/Button'
 import { ScaleToFit } from './ui/ScaleToFit'
 import { Dashboard, DASHBOARD_SIZE } from './Dashboard'
-import { LightTraces, Spotlights } from './Beams'
+import { HeroEdgeGlow, HeroPipes, Spotlights } from './Beams'
 
 const COLS = 16
 const ROWS = 7
@@ -91,15 +91,13 @@ export function Hero() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 1.2, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <LightTraces side="left" />
-        <LightTraces side="right" />
-        {/* glow spilling out of the dashboard's side edges where the pipes plug in */}
-        <div aria-hidden="true" className="pointer-events-none absolute -left-[11px] top-[119px] z-20 hidden h-[376px] w-[23px] rounded-full bg-[#ff5a14] opacity-80 blur-[22px] mix-blend-screen xl:block" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-[11px] top-[119px] z-20 hidden h-[376px] w-[23px] rounded-full bg-[#ff5a14] opacity-80 blur-[22px] mix-blend-screen xl:block" />
+        <HeroPipes side="left" />
+        <HeroPipes side="right" />
         <ScaleToFit width={DASHBOARD_SIZE.width} height={DASHBOARD_SIZE.height} maxWidth={1098} cropHeight={897} className="relative z-10">
           <Dashboard />
         </ScaleToFit>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[220px] bg-gradient-to-b from-transparent via-page/80 to-page" />
+        <HeroEdgeGlow />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-[79px] z-30 h-[220px] bg-gradient-to-b from-transparent via-page/80 to-page" />
       </motion.div>
     </section>
   )

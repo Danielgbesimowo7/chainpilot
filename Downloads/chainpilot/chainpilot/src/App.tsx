@@ -1,3 +1,4 @@
+import { AppShell, useRoute } from './components/AppRoutes'
 import { Navbar } from './components/Navbar'
 import { Hero } from './components/Hero'
 import { LogosStrip } from './components/LogosStrip'
@@ -10,6 +11,8 @@ import { FinalCTA } from './components/FinalCTA'
 import { Footer } from './components/Footer'
 
 export default function App() {
+  const route = useRoute()
+  if (route) return <AppShell route={route} />
   return (
     <div className="relative min-h-screen bg-page text-fg">
       <Navbar />

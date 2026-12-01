@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useLoop } from '../../hooks/useLoop'
+import { usePlayOnce } from '../../hooks/useLoop'
 
 type Tone = 'success' | 'warning' | 'danger' | 'governance'
 const TONE: Record<Tone, { c: string; bg: string }> = {
@@ -38,9 +38,11 @@ const SLOTS = [
 
 export function RiskIllustration() {
   const ref = useRef<HTMLDivElement>(null)
-  const { tick } = useLoop(ref, 2600)
+  // the feed runs through every alert once and comes to rest on the design's three (tick n ≡ tick 0)
   const n = ALERTS.length
-  const visible = SLOTS.map((_, slot) => ({ slot, idx: (((tick + 2 - slot) % n) + n) % n }))
+  const { tick } = usePlayOnce(ref, 1500, n, 1200)
+  // newest alert enters at the top and the feed slides down; tick 0 (and tick n) is the design's state
+  const visible = SLOTS.map((_, slot) => ({ slot, idx: (((slot - tick) % n) + n) % n }))
 
   return (
     <div ref={ref} className="relative h-[377px] w-[384px]">
@@ -63,7 +65,7 @@ export function RiskIllustration() {
                 {ICON[a.icon]}
               </motion.span>
               {a.text}
-              {alarming && <span className="absolute inset-0 -z-10 rounded-full animate-ping-ring" style={{ boxShadow: `0 0 0 2px ${t.c}` }} />}
+              {alarming && <span className="absolute inset-0 -z-10 rounded-full animate-ping-ring" style={{ boxShadow: `0 0 0 2px ${t.c}`, animationIterationCount: 1, opacity: 0 }} />}
             </motion.div>
           )
         })}

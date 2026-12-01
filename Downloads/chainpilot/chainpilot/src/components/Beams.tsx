@@ -1,4 +1,75 @@
 import { motion } from 'motion/react'
+import type { CSSProperties } from 'react'
+
+import r28 from '../assets/glow/r28.svg'
+import r29 from '../assets/glow/r29.svg'
+import r30 from '../assets/glow/r30.svg'
+import r31 from '../assets/glow/r31.svg'
+import r32 from '../assets/glow/r32.svg'
+import r33 from '../assets/glow/r33.svg'
+import e10 from '../assets/glow/e10.svg'
+import e22 from '../assets/glow/e22.svg'
+import e23 from '../assets/glow/e23.svg'
+import e24 from '../assets/glow/e24.svg'
+import e25 from '../assets/glow/e25.svg'
+import e26 from '../assets/glow/e26.svg'
+import heroEdge from '../assets/glow/hero-edge.svg'
+import pipeSource from '../assets/glow/pipe/source.svg'
+import mid7 from '../assets/glow/pipe/mid-7.svg'
+import mid11 from '../assets/glow/pipe/mid-11.svg'
+import mid14 from '../assets/glow/pipe/mid-14.svg'
+import mid15 from '../assets/glow/pipe/mid-15.svg'
+import mid18 from '../assets/glow/pipe/mid-18.svg'
+import mid19 from '../assets/glow/pipe/mid-19.svg'
+import mid22 from '../assets/glow/pipe/mid-22.svg'
+import mid23 from '../assets/glow/pipe/mid-23.svg'
+import mid26 from '../assets/glow/pipe/mid-26.svg'
+import mid27 from '../assets/glow/pipe/mid-27.svg'
+import mid30 from '../assets/glow/pipe/mid-30.svg'
+import mid31 from '../assets/glow/pipe/mid-31.svg'
+import bend10 from '../assets/glow/pipe/bend-10.svg'
+import bend13 from '../assets/glow/pipe/bend-13.svg'
+import bend16 from '../assets/glow/pipe/bend-16.svg'
+import bend17 from '../assets/glow/pipe/bend-17.svg'
+import bend20 from '../assets/glow/pipe/bend-20.svg'
+import bend21 from '../assets/glow/pipe/bend-21.svg'
+import bend24 from '../assets/glow/pipe/bend-24.svg'
+import bend25 from '../assets/glow/pipe/bend-25.svg'
+import bend28 from '../assets/glow/pipe/bend-28.svg'
+import bend29 from '../assets/glow/pipe/bend-29.svg'
+import bend32 from '../assets/glow/pipe/bend-32.svg'
+import bend33 from '../assets/glow/pipe/bend-33.svg'
+
+/*
+ * All the fire on the page is built from the design's own glow layers: flat orange / white shapes with a
+ * fixed gaussian blur, blended with plus-lighter. They are drawn steady (no flicker); the only motion is a
+ * one-time ignition when they first appear.
+ */
+
+const ease = [0.16, 1, 0.3, 1] as const
+const ADD: CSSProperties = { mixBlendMode: 'plus-lighter' }
+
+/** A design glow layer: `box` is the layer's frame, `inset` how far its blurred artwork bleeds past it (CSS inset shorthand). */
+function Layer({ src, x, y, w, h, inset, flip }: { src: string; x: number; y: number; w: number; h: number; inset: string; flip?: boolean }) {
+  return (
+    <div className="absolute" style={{ left: x, top: y, width: w, height: h, transform: flip ? 'scaleY(-1)' : undefined, ...ADD }}>
+      <div className="absolute" style={{ inset }}>
+        <img alt="" src={src} className="block size-full max-w-none" draggable={false} />
+      </div>
+    </div>
+  )
+}
+
+/** A glow layer placed by its centre (artwork size = the exported SVG size). */
+function Glow({ src, cx, cy, w, h, rot }: { src: string; cx: number; cy: number; w: number; h: number; rot?: boolean }) {
+  return (
+    <img
+      alt="" src={src} draggable={false}
+      className="absolute block max-w-none"
+      style={{ left: cx - w / 2, top: cy - h / 2, width: w, height: h, transform: rot ? 'rotate(90deg)' : undefined, ...ADD }}
+    />
+  )
+}
 
 /** Soft diagonal spotlight shafts in the top corners of the hero. */
 export function Spotlights() {
@@ -17,225 +88,113 @@ export function Spotlights() {
   )
 }
 
-/* Pipe beam from the design: three neon lines that run from the page edge into the dashboard,
-   fed by a big orange glow at the outer end. Outer end is x=0, the dashboard edge is x=182. */
-const TRACES = [
-  { d: 'M0 20 L56 60 H182', y: 60 },
-  { d: 'M0 120 H182', y: 120 },
-  { d: 'M0 220 L56 180 H182', y: 180 },
+/* ---------- hero: neon pipes plugging into the dashboard (design Group 35 / 36) ---------- */
+
+// Each pipe is one line drawn six ways (orange + white, at increasing blur); the design stacks two copies for intensity.
+const MID: [string, string][] = [
+  [mid7, '-21px -9.9% -18px -9.9%'], [mid14, '-9.6px -3.63% -6.6px -3.63%'], [mid18, '-14.2px -6.16% -11.2px -6.16%'],
+  [mid22, '-8px -2.75% -5px -2.75%'], [mid26, '-18.8px -8.69% -15.8px -8.69%'], [mid30, '-27.8px -13.64% -24.8px -13.64%'],
+  [mid11, '-19px -9.9% -18px -9.9%'], [mid15, '-7.6px -3.63% -6.6px -3.63%'], [mid19, '-12.2px -6.16% -11.2px -6.16%'],
+  [mid23, '-6px -2.75% -5px -2.75%'], [mid27, '-16.8px -8.69% -15.8px -8.69%'], [mid31, '-25.8px -13.64% -24.8px -13.64%'],
+]
+const BEND: [string, string][] = [
+  [bend10, '-51.68% -9.96% -51.11% -10.39%'], [bend16, '-21.47% -3.65% -20.89% -4.08%'], [bend20, '-33.66% -6.2% -33.08% -6.63%'],
+  [bend24, '-17.23% -2.77% -16.65% -3.2%'], [bend28, '-45.85% -8.74% -45.27% -9.17%'], [bend32, '-69.71% -13.72% -69.13% -14.16%'],
+  [bend13, '-49.03% -9.96% -48.84% -10.11%'], [bend17, '-18.82% -3.65% -18.63% -3.8%'], [bend21, '-31.01% -6.2% -30.82% -6.34%'],
+  [bend25, '-14.58% -2.77% -14.38% -2.91%'], [bend29, '-43.2% -8.74% -43.01% -8.89%'], [bend33, '-67.06% -13.72% -66.86% -13.87%'],
 ]
 
-export function LightTraces({ side }: { side: 'left' | 'right' }) {
-  const id = `pipe-${side}`
-  const left = side === 'left'
+function PipeSet() {
+  return (
+    <>
+      {BEND.map(([src, inset]) => <Layer key={`t${src}`} src={src} x={72} y={93.68} w={180.696} h={37.73} inset={inset} flip />)}
+      {MID.map(([src, inset]) => <Layer key={`m${src}`} src={src} x={73.15} y={193.85} w={181.851} h={0} inset={inset} />)}
+      {BEND.map(([src, inset]) => <Layer key={`b${src}`} src={src} x={72} y={256.31} w={180.696} h={37.73} inset={inset} />)}
+    </>
+  )
+}
+
+/** Pipes on one side of the hero dashboard. Positioned against the 1098px dashboard wrapper. */
+export function HeroPipes({ side }: { side: 'left' | 'right' }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute top-[174px] z-0 hidden h-[240px] w-[182px] xl:block ${left ? 'right-[calc(100%-10px)]' : 'left-[calc(100%-10px)]'}`}
+      className="pointer-events-none absolute top-[100px] z-0 hidden h-[376px] w-[255px] xl:block"
+      style={side === 'left' ? { left: -245 } : { right: -245, transform: 'scaleX(-1)' }}
     >
-      {/* orange source glow sitting at the outer end of the pipes */}
-      <motion.div
-        className={`absolute top-1/2 h-[627px] w-[340px] -translate-y-1/2 mix-blend-screen ${left ? 'left-[-199px]' : 'right-[-199px]'}`}
-        style={{ background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,112,16,0.98) 0%, rgba(255,92,10,0.72) 24%, rgba(242,72,0,0.34) 52%, rgba(242,72,0,0.1) 78%, transparent 100%)' }}
-        animate={{ opacity: [0.82, 1, 0.88, 1, 0.82] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <svg viewBox="0 0 182 240" className={`absolute inset-0 size-full overflow-visible ${left ? '' : '-scale-x-100'}`} fill="none">
-        <defs>
-          <filter id={`${id}-wide`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7" /></filter>
-          <filter id={`${id}-mid`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
-          <filter id={`${id}-thin`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0.9" /></filter>
-          <linearGradient id={`${id}-core`} x1="0" y1="0" x2="182" y2="0" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#ffb257" /><stop offset="0.4" stopColor="#ffe4b0" /><stop offset="1" stopColor="#fff6e0" />
-          </linearGradient>
-        </defs>
-        <g filter={`url(#${id}-wide)`} stroke="#ff6a14" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" opacity="0.75">
-          {TRACES.map((t) => <path key={t.d} d={t.d} />)}
-        </g>
-        <g filter={`url(#${id}-mid)`} stroke="#ff9a3c" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" opacity="0.95">
-          {TRACES.map((t) => <path key={t.d} d={t.d} />)}
-        </g>
-        <g filter={`url(#${id}-thin)`} stroke={`url(#${id}-core)`} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
-          {TRACES.map((t) => <path key={t.d} d={t.d} />)}
-        </g>
-        {/* current travelling from the glow into the dashboard */}
-        {TRACES.map((t, i) => (
-          <motion.path
-            key={`pulse-${t.d}`}
-            d={t.d}
-            pathLength={1}
-            stroke="#fff"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="0.12 1"
-            initial={{ strokeDashoffset: 0.12 }}
-            animate={{ strokeDashoffset: [0.12, -1.05] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeIn', delay: i * 0.4, repeatDelay: 0.5 }}
-            style={{ filter: 'drop-shadow(0 0 6px #ffc27a)' }}
-          />
-        ))}
-        {TRACES.map((t, i) => (
-          <motion.circle
-            key={`hit-${t.d}`}
-            cx="176" cy={t.y} r="9" fill="#ffb066" style={{ filter: 'blur(5px)' }}
-            animate={{ opacity: [0, 0, 0.95, 0], scale: [0.6, 0.6, 1.3, 0.8] }}
-            transition={{ duration: 2.7, repeat: Infinity, ease: 'easeOut', delay: i * 0.4, times: [0, 0.62, 0.8, 1] }}
-          />
-        ))}
-      </svg>
+      <Layer src={pipeSource} x={0} y={0} w={89} h={376} inset="-33.4% -141.12%" />
+      <PipeSet />
+      <PipeSet />
     </div>
   )
 }
 
-/** Column of light that shoots up from behind the dashboard in the closing CTA.
- *  Built from the design's own layers (all blurred, blended with plus-lighter so there is no hard edge):
- *  an orange body that is hottest at the base and cools to dark at the top, a pale core, a faint wide
- *  halo near the top, and a bright orange orb where the beam leaves the dashboard.
- *  Coordinates are relative to the dashboard's top-left corner (design: dashboard at x=403, y=393). */
-const EMBERS = [
-  { x: -10, s: 3, d: 3.4, t: 0.0, drift: -26 },
-  { x: 6, s: 2, d: 2.8, t: 0.9, drift: 14 },
-  { x: 0, s: 3, d: 3.8, t: 1.7, drift: -10 },
-  { x: 12, s: 2, d: 3.1, t: 0.4, drift: 24 },
-  { x: -14, s: 2, d: 2.9, t: 1.3, drift: 30 },
-  { x: 16, s: 3, d: 3.3, t: 3.1, drift: -22 },
+/** Light spilling out of the hero dashboard's side edges where the pipes plug in (design Ellipse 10 / 11). Sits above the dashboard. */
+export function HeroEdgeGlow() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 hidden xl:block">
+      <Layer src={heroEdge} x={0} y={119} w={23} h={376} inset="-38.96% -636.96%" />
+      <Layer src={heroEdge} x={1075} y={119} w={23} h={376} inset="-38.96% -636.96%" />
+    </div>
+  )
+}
+
+/* ---------- closing CTA: beam of light shooting up out of the dashboard ---------- */
+
+// Centres are relative to the dashboard's top-left corner (design: dashboard at x=403, y=393, 910px wide).
+type G = { src: string; cx: number; cy: number; w: number; h: number; rot?: boolean }
+const CTA_BACK: G[] = [
+  { src: r32, cx: -1.5, cy: 197, w: 146.6, h: 547.6 }, // left side
+  { src: r32, cx: 909.5, cy: 202, w: 146.6, h: 547.6 }, // right side
+  { src: e26, cx: 373.5, cy: -10.5, w: 151.4, h: 941.4, rot: true }, // long glow along the top edge
+  { src: e22, cx: 605.5, cy: -85.5, w: 370.2, h: 382.2 }, // flare where the beam leaves the dashboard
+  { src: e23, cx: 605, cy: -8, w: 259.2, h: 429.2, rot: true }, // short glow along the top edge
+]
+const CTA_BEAM: G[] = [
+  { src: r28, cx: 603.5, cy: -179.5, w: 95.4, h: 484.4 }, // orange body
+  { src: r30, cx: 603.5, cy: -179.5, w: 63.2, h: 452.2 }, // orange body, tight
+  { src: r29, cx: 603, cy: -179.5, w: 78.4, h: 484.4 }, // white core
+  { src: r31, cx: 603, cy: -179.5, w: 46.2, h: 452.2 }, // white core, tight
+  { src: e25, cx: 606.71, cy: -290.88, w: 234.088, h: 480.815 }, // glow round the upper beam
+]
+const CTA_FRONT: G[] = [
+  { src: e10, cx: 9.53, cy: 254.43, w: 261.894, h: 554.454 }, // left edge
+  { src: e10, cx: 900.47, cy: 254.43, w: 261.894, h: 554.454 }, // right edge
+  { src: e24, cx: 664.67, cy: -2.47, w: 263.318, h: 787.033, rot: true }, // top edge, right half
+  { src: r33, cx: 7.5, cy: 219, w: 146.6, h: 547.6 }, // left side
+  { src: r32, cx: 909.5, cy: 223, w: 146.6, h: 547.6 }, // right side
 ]
 
-const BLEND = { mixBlendMode: 'plus-lighter' as const }
+const inView = { once: true, amount: 0.15 } as const
 
-/* Horizontal falloff shaped like a gaussian. Used as a mask so the light has no edge at all,
-   and so no CSS blur filter is needed (large blur filters band and stair-step on some GPUs). */
-const SOFT_X = 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.04) 10%, rgba(0,0,0,0.16) 22%, rgba(0,0,0,0.42) 35%, rgba(0,0,0,0.8) 44%, #000 50%, rgba(0,0,0,0.8) 56%, rgba(0,0,0,0.42) 65%, rgba(0,0,0,0.16) 78%, rgba(0,0,0,0.04) 90%, transparent 100%)'
-const mask = (m: string) => ({ maskImage: m, WebkitMaskImage: m })
-
-/** Column of light that shoots up from behind the dashboard in the closing CTA.
- *  Independent layers (all additive, all gradient-masked so nothing has an edge):
- *  atmosphere -> outer body -> orange body -> flare at the base -> inner glow -> white-hot core.
- *  The anchor sits on the dashboard's top edge at the beam's x (design: x=603 inside the 910px dashboard). */
-export function VerticalBeam() {
-  const col = (w: number, h: number, gradient: string, extra?: object) => ({
-    left: -w / 2, top: 34 - h, width: w, height: h, ...BLEND, ...mask(SOFT_X), background: gradient, ...extra,
-  })
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute left-[603px] top-0 z-0 hidden lg:block">
-      {/* 1 - outer atmospheric glow */}
-      <motion.div
-        className="absolute"
-        style={{ left: -150, top: -330, width: 300, height: 380, ...BLEND, background: 'radial-gradient(ellipse 50% 62% at 50% 100%, rgba(242,72,0,0.5) 0%, rgba(242,72,0,0.2) 45%, rgba(242,72,0,0.05) 75%, transparent 100%)' }}
-        animate={{ opacity: [0.8, 1, 0.85, 1, 0.8] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      {/* the beam itself: ignites upward once, then breathes */}
-      <motion.div
-        className="absolute left-0 top-0 h-0 w-0 origin-bottom"
-        style={{ transformOrigin: '0 34px' }}
-        initial={{ scaleY: 0, opacity: 0 }}
-        whileInView={{ scaleY: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
-      >
-        {/* 2 - wide body, fades out toward the tip */}
-        <div style={col(130, 426, 'linear-gradient(to top, rgba(242,72,0,0.75) 0%, rgba(242,72,0,0.5) 30%, rgba(242,72,0,0.3) 62%, rgba(242,72,0,0.12) 100%)')} className="absolute" />
-        {/* wider foot: the beam flares out near the dashboard */}
-        <div style={col(190, 220, 'linear-gradient(to top, rgba(255,96,16,0.75) 0%, rgba(242,72,0,0.4) 45%, transparent 100%)')} className="absolute" />
-        {/* 3 - vivid orange body */}
-        <motion.div
-          className="absolute"
-          style={col(70, 426, 'linear-gradient(to top, rgba(255,128,36,1) 0%, rgba(255,110,24,0.95) 28%, rgba(250,90,16,0.7) 58%, rgba(235,72,10,0.5) 86%, rgba(235,72,10,0.25) 100%)')}
-          animate={{ opacity: [0.9, 1, 0.94, 1, 0.9] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        {/* 4 - saturated inner glow */}
-        <motion.div
-          className="absolute"
-          style={col(42, 400, 'linear-gradient(to top, rgba(255,190,90,1) 0%, rgba(255,150,50,0.95) 30%, rgba(255,120,30,0.65) 62%, rgba(255,110,24,0.18) 100%)')}
-          animate={{ opacity: [0.85, 1, 0.9, 1, 0.85] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        {/* 5 - white-hot core */}
-        <motion.div
-          className="absolute"
-          style={col(20, 330, 'linear-gradient(to top, #fff 0%, #fff6dc 22%, #ffdca0 48%, rgba(255,184,100,0.7) 74%, rgba(255,150,60,0.12) 100%)')}
-          animate={{ opacity: [0.9, 1, 0.92, 1, 0.9], scaleX: [1, 1.15, 0.95, 1.08, 1] }}
-          transition={{ duration: 1.9, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </motion.div>
-
-      {/* 6 - bright flare where the beam meets the dashboard */}
-      <motion.div
-        className="absolute"
-        style={{ left: -110, top: -78, width: 220, height: 96, ...BLEND, background: 'radial-gradient(ellipse 50% 100% at 50% 100%, rgba(255,236,190,0.95) 0%, rgba(255,160,60,0.8) 28%, rgba(255,100,20,0.4) 58%, transparent 100%)' }}
-        animate={{ opacity: [0.85, 1, 0.9, 1, 0.85] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      {/* embers drifting up the beam */}
-      {EMBERS.map((e, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full bg-[#ffd9a0]"
-          style={{ left: e.x, top: 0, width: e.s, height: e.s, boxShadow: '0 0 6px 1px rgba(255,160,70,0.8)' }}
-          initial={{ y: 0, opacity: 0 }}
-          animate={{ y: [0, -380], x: [0, e.drift], opacity: [0, 0.8, 0.7, 0] }}
-          transition={{ duration: e.d, repeat: Infinity, delay: e.t, ease: 'easeOut' }}
-        />
-      ))}
-    </div>
-  )
-}
-
-/** Light the beam throws onto the dashboard's top edge. It is centred on the edge (half over the dashboard, half above it),
- *  stays within the dashboard's width, and every gradient reaches zero before its box ends, so nothing is cut off or spills far away.
- *  Coordinates are relative to the dashboard wrapper (910px wide in the design). */
-export function DashboardGlow() {
+/** Glow behind the CTA dashboard, including the vertical beam. Render before the dashboard. */
+export function CtaGlowBack() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 hidden lg:block">
-      {/* broad, dim wash under the top glow so the gap above the dashboard is not left black */}
+      <motion.div className="absolute inset-0" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={inView} transition={{ duration: 1.2, delay: 0.3, ease }}>
+        {CTA_BACK.map((g, i) => <Glow key={i} {...g} />)}
+      </motion.div>
+      {/* the beam ignites upward from the dashboard's top edge once, then holds */}
       <motion.div
-        className="absolute"
-        style={{ left: -60, top: -120, width: 1030, height: 190, ...BLEND, background: 'radial-gradient(ellipse 50% 50% at 50% 55%, rgba(242,72,0,0.24) 0%, rgba(242,72,0,0.12) 45%, rgba(242,72,0,0.04) 75%, transparent 100%)' }}
-        animate={{ opacity: [0.8, 1, 0.85, 1, 0.8] }}
-        transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      {/* tight, bright pool around the beam */}
-      <motion.div
-        className="absolute"
-        style={{ left: 603 - 260, top: -88, width: 520, height: 120, ...BLEND, background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,140,40,0.7) 0%, rgba(255,104,22,0.42) 32%, rgba(242,72,0,0.15) 64%, transparent 100%)' }}
-        animate={{ opacity: [0.85, 1, 0.9, 1, 0.85] }}
-        transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      {/* softer glow along the whole top edge, a little wider than the dashboard */}
-      <motion.div
-        className="absolute"
-        style={{ left: -30, top: -62, width: 970, height: 68, ...BLEND, background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(242,72,0,0.34) 0%, rgba(242,72,0,0.16) 50%, transparent 100%)' }}
-        animate={{ opacity: [0.75, 1, 0.8, 0.95, 0.75] }}
-        transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
-      />
+        className="absolute inset-0"
+        style={{ transformOrigin: '603px 34px' }}
+        initial={{ scaleY: 0, opacity: 0 }} whileInView={{ scaleY: 1, opacity: 1 }} viewport={inView} transition={{ duration: 1.4, delay: 0.2, ease }}
+      >
+        {CTA_BEAM.map((g, i) => <Glow key={i} {...g} />)}
+      </motion.div>
     </div>
   )
 }
 
-/** Faint orange light centred on the dashboard's left and right side edges (design Rectangle 32 / 34):
- *  it sits both behind and in front of the edge, so it reads as light, not as a border. */
-export function SideGlow() {
-  const fade = 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.55) 14%, #000 32%, #000 62%, rgba(0,0,0,0.5) 84%, transparent 100%)'
+/** Light the beam throws over the CTA dashboard's edges. Render after the dashboard. */
+export function CtaGlowFront() {
   return (
-    <>
-      {(['left', 'right'] as const).map((side) => (
-        <div
-          key={side}
-          aria-hidden="true"
-          className="pointer-events-none absolute z-20 hidden h-[470px] w-[120px] lg:block"
-          style={{ top: -50, [side]: -60, ...mask(fade) }}
-        >
-          <div
-            className="size-full"
-            style={{ ...BLEND, ...mask(SOFT_X), background: 'linear-gradient(to bottom, rgba(242,72,0,0.4), rgba(242,72,0,0.4))' }}
-          />
-        </div>
-      ))}
-    </>
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 hidden lg:block"
+      initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={inView} transition={{ duration: 1.2, delay: 0.5, ease }}
+    >
+      {CTA_FRONT.map((g, i) => <Glow key={i} {...g} />)}
+    </motion.div>
   )
 }

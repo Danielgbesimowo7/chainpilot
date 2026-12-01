@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { motion } from 'motion/react'
 import { Avatar } from '../ui/Avatar'
 import type { AvatarTone } from '../ui/Avatar'
-import { useLoop } from '../../hooks/useLoop'
+import { usePlayOnce } from '../../hooks/useLoop'
 
 const MEMBERS: { name: string; tone: AvatarTone; role: string; color: string; cx: number; cy: number; chipX: number; chipY: number }[] = [
   { name: 'Daniel G', tone: 'lavender', role: 'Owner', color: '#00c896', cx: 77, cy: 87, chipX: 135, chipY: 65 },
@@ -12,8 +12,9 @@ const MEMBERS: { name: string; tone: AvatarTone; role: string; color: string; cx
 
 export function TeamIllustration() {
   const ref = useRef<HTMLDivElement>(null)
-  const { tick } = useLoop(ref, 2000)
-  const active = tick % MEMBERS.length
+  // the approval passes Owner -> Signer -> Analyst once, then everything rests
+  const { tick, started, done } = usePlayOnce(ref, 1100, MEMBERS.length + 1, 1400)
+  const active = done ? -1 : tick - 1
 
   return (
     <div ref={ref} className="relative h-[377px] w-[384px]">
@@ -26,8 +27,9 @@ export function TeamIllustration() {
         />
         <motion.circle
           r="3.5" fill="#f24800" style={{ filter: 'drop-shadow(0 0 6px #f24800)' }}
-          animate={{ cx: [77, 180, 78, 77], cy: [87, 179, 271, 87] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          initial={{ cx: 77, cy: 87, opacity: 0 }}
+          animate={started ? { cx: [77, 180, 78], cy: [87, 179, 271], opacity: [0, 1, 1, 0] } : undefined}
+          transition={{ duration: 3.3, delay: 1.4, ease: 'easeInOut' }}
         />
       </svg>
 
@@ -41,12 +43,12 @@ export function TeamIllustration() {
               initial={{ opacity: 0, scale: 0.4 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
               transition={{ type: 'spring', stiffness: 220, damping: 15, delay: 0.2 + i * 0.25 }}
             >
-              <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut' }}>
+              <div>
                 <span className="relative flex size-[68px] items-center justify-center rounded-full bg-[#1c1c1c] ring-1 ring-white/[0.08]">
                   {on && <span className="absolute inset-0 rounded-full animate-ping-ring" style={{ boxShadow: `0 0 0 2px ${m.color}` }} />}
                   <Avatar name={m.name} tone={m.tone} size={50} />
                 </span>
-              </motion.div>
+              </div>
             </motion.div>
 
             <motion.div

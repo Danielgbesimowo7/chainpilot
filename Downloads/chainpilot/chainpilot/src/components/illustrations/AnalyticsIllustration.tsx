@@ -1,29 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useInView } from 'motion/react'
 import { INFLOW, OUTFLOW, POINTS, toArea, toPath } from '../../data/chart'
-import { useLoop } from '../../hooks/useLoop'
 
 const W = 485, H = 170
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June']
-const lo = 12, hi = 40
+const lo = 12, hi = 40, rest = 31
+// one sweep of the crosshair: back to `lo`, across to `hi`, and home to its resting point
+const SWEEP = [
+  ...Array.from({ length: rest - lo }, (_, i) => rest - 1 - i),
+  ...Array.from({ length: hi - lo }, (_, i) => lo + 1 + i),
+  ...Array.from({ length: hi - rest }, (_, i) => hi - 1 - i),
+]
 
 export function AnalyticsIllustration() {
   const ref = useRef<HTMLDivElement>(null)
-  const { inView } = useLoop(ref, 1000)
-  const [idx, setIdx] = useState(31)
+  const started = useInView(ref, { once: true, amount: 0.35 })
+  const [idx, setIdx] = useState(rest)
 
   useEffect(() => {
-    if (!inView) return
-    let dir = 1
-    const id = window.setInterval(() => {
-      setIdx((i) => {
-        if (i >= hi) dir = -1
-        if (i <= lo) dir = 1
-        return i + dir
-      })
-    }, 120)
-    return () => window.clearInterval(id)
-  }, [inView])
+    if (!started) return
+    let step = 0, id = 0
+    const kick = window.setTimeout(() => {
+      id = window.setInterval(() => {
+        setIdx(SWEEP[step])
+        step += 1
+        if (step >= SWEEP.length) window.clearInterval(id)
+      }, 70)
+    }, 2400)
+    return () => { window.clearTimeout(kick); window.clearInterval(id) }
+  }, [started])
 
   const x = (idx / (POINTS - 1)) * W
   const inV = Math.round(INFLOW[idx] * 1000)
